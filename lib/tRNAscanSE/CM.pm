@@ -3682,8 +3682,12 @@ sub analyze_with_cmsearch
                     $cm_tRNA->end($temp);
                 }
                 
-                if ((length($prescan_tRNA->seq()) >= $subseq_end + 2) &&
-                    (uc(substr($prescan_tRNA->seq(), $subseq_end, 3)) eq "CCA") &&
+                # Use the hit orientation in the scanned sequence. First-pass
+                # reverse candidates have already been reverse complemented.
+                my $has_cca = ($subseq_start > $subseq_end)
+                    ? ($subseq_end > 3 && uc(substr($prescan_tRNA->seq(), $subseq_end - 4, 3)) eq "TGG")
+                    : (length($prescan_tRNA->seq()) >= $subseq_end + 3 && uc(substr($prescan_tRNA->seq(), $subseq_end, 3)) eq "CCA");
+                if ($has_cca &&
                     (substr($cm_tRNA->ss(), length($cm_tRNA->ss()) - 4) ne "....") &&
                     ($self->{main_cm_file_path}->{Domain} ne $global_constants->get_subvalue("cm", "eukaryota")) &&
                     ($self->{main_cm_file_path}->{Domain} ne $global_constants->get_subvalue("cm", "general")))
